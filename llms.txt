@@ -1,0 +1,42 @@
+# sales-report-automation
+
+定位：零依赖销售报表自动化工具（v2.0.0），把订单 CSV 变成清洗后的订单、多周期增长、漏斗转化、队列留存、营收异常、趋势预测、Excel 安全导出与 Markdown 管理层报告。
+
+## 功能清单
+- 订单清洗导入：金额/日期/数量规范化，缺失/非正/重复逐行拒绝并给原因，坏行不中断
+- 多维汇总：按产品/渠道/销售员汇总金额、单数、数量、客单价；月度总量与目标达成率
+- 多周期增长（v2）：MoM/YoY/QoQ、季度对比、滚动 3 月、CAGR，零基数显式 n/a 语义
+- 漏斗转化（v2）：步转化率、总转化、流失排名、后段大于前段的数据质量告警、目标反推所需流量
+- 队列留存（v2）：首购月队列、按月偏移留存率与收入、复购率，队列键可映射客户 ID
+- 营收异常（v2）：日营收序列（缺口补零）z-score 与 IQR 双法，阈值可配
+- 预测与回测（v2）：线性趋势 + 移动平均混合、残差预测区间、留出回测 MAPE、季节朴素基线
+- Excel 安全导出（v2）：UTF-8 BOM、CRLF、公式注入防护（=/+/-/@ 前缀加单引号）
+- 管理层报告（v2）：增长、头部贡献、漏斗、留存、异常、预测与回测误差一页合一
+- CLI（v2）：summary/compare/funnel/cohort/anomaly/forecast/export/report/executive 子命令
+- 零依赖：Python 3.11+ 标准库
+
+## 测试
+- 191 个 unittest 测试全部通过，含增长、漏斗、MAPE、异常四组随机对照（朴素参考实现，固定种子）
+- 运行：PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+## 性能基准（本机实测 2026-12-10）
+- 20,000 笔订单：导入 0.325s，聚合 0.077s，异常 0.014s，队列/预测 0.058s，报告/导出 0.223s，合计 0.698s，吞吐 28,670 单/秒
+- 复跑：PYTHONPATH=src python3 benchmarks/bench.py
+
+## 快速上手
+```bash
+PYTHONPATH=src python3 examples/demo.py
+PYTHONPATH=src python3 -m sales_report_automation executive orders.csv --funnel visits=1200,leads=480,orders=60 --out executive.md
+PYTHONPATH=src python3 -m sales_report_automation export orders.csv --kind all --out-dir exports
+```
+
+## FAQ 摘要
+- 坏行：逐行拒绝并报告行号与原因，不中断整批
+- 增长率 n/a：基数月缺失或基数为 0 且本期非 0；双零记 0%
+- 预测可信度：报告附留出回测 MAPE 与预测区间，先看误差再采信
+- 队列键：默认销售员，可传客户 ID 映射
+- CSV 安全：UTF-8 BOM 防乱码，公式前缀加引号防注入，数值保持数值
+- 漏斗超 100%：给数据质量告警并继续计算
+
+## 许可证
+MIT
